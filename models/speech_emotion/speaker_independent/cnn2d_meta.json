@@ -1,0 +1,31 @@
+{
+  "domain": "speech_emotion",
+  "split_strategy": "speaker_independent",
+  "arch": "ResNet18Audio",
+  "classes": [
+    "angry",
+    "calm",
+    "disgust",
+    "fearful",
+    "happy",
+    "neutral",
+    "sad",
+    "surprised"
+  ],
+  "mean": [
+    -59.287967681884766,
+    0.0006687561399303377,
+    -0.0010385903296992183
+  ],
+  "std": [
+    20.965322494506836,
+    2.3936843872070312,
+    1.2349907159805298
+  ],
+  "best_epoch": 12,
+  "best_val_f1": 0.6342673580011942,
+  "batch_size": 32,
+  "optimizer": "AdamW",
+  "scheduler": "CosineAnnealingLR",
+  "device": "mps"
+}

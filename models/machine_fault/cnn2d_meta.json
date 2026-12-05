@@ -1,0 +1,25 @@
+{
+  "domain": "machine_fault",
+  "split_strategy": "stratified",
+  "arch": "ResNet18Audio",
+  "classes": [
+    "anomaly",
+    "normal"
+  ],
+  "mean": [
+    -24.700382232666016,
+    0.0075019346550107,
+    -0.006978904828429222
+  ],
+  "std": [
+    8.565536499023438,
+    0.36461493372917175,
+    0.2955688536167145
+  ],
+  "best_epoch": 16,
+  "best_val_f1": 0.8978047740835464,
+  "batch_size": 32,
+  "optimizer": "AdamW",
+  "scheduler": "CosineAnnealingLR",
+  "device": "mps"
+}

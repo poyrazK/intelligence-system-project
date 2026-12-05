@@ -1,0 +1,15 @@
+# Environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.DS_Store
+
+# Large raw datasets, cached tensors, and model weights (reproducible via run_pipeline.py)
+data/raw/
+data/spectrograms/
+data/*.db-wal
+data/*.db-shm
+models/**/*.pt
+models/**/*.joblib
