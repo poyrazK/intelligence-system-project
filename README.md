@@ -24,6 +24,9 @@ Dual-domain audio intelligence system built with Python, SQLite (SQLAlchemy ORM)
 - **Explainable AI (XAI) & Publication Figures:**
   - Global & Local **SHAP** (`TreeExplainer`) + **ResNet18 Grad-CAM** spectrogram attention heatmaps.
   - 300-DPI PNG figures exported to `docs/figures/` alongside `docs/report_artifacts.md`.
+- **Report & Presentation:**
+  - `docs/Project24_Report.md` & `docs/Project24_Report.pdf`: Academic project report (Markdown & printable A4 PDF).
+  - `docs/Project24_Presentation.pptx`: 15-slide widescreen presentation deck generated from SQLite and 300-DPI figures.
 - **Streamlit Dashboard (`app.py`):**
   - Live `.wav` upload, **live microphone recording** (`st.audio_input`), or SQLite test-sample analysis with cached model inference.
   - Interactive ROC curves, CNN learning curves, confusion matrices, SQL explorer with CSV downloads, and ER diagram.
