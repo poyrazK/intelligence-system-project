@@ -548,8 +548,24 @@ def render_live_analysis(domain: str) -> None:
             filename_display = f"mic_recording_{domain}_{digest[:6]}.wav"
             input_key = f"mic:{digest}"
 
+    required_models = ("svm.joblib", "random_forest.joblib", "xgboost.joblib", "cnn2d.pt")
+    models_ready = all((MODELS_DIR / domain / fname).exists() for fname in required_models)
+
     cached_bundle = None
     if input_key is not None:
+        if not models_ready:
+            st.warning(
+                f"Trained model weights for '{domain}' were not found in models/{domain}/. "
+                "Run `python run_pipeline.py` first to download datasets and train local models."
+            )
+            return
+        if audio_bytes is None and (audio_path_existing is None or not audio_path_existing.exists()):
+            st.warning(
+                f"Audio clip `{filename_display}` is not downloaded locally yet. "
+                "Run `python run_pipeline.py` to fetch the datasets, or upload/record a `.wav` file after training."
+            )
+            return
+
         cache_key = f"{domain}:{input_key}"
         if cache_key in cache_store:
             cached_bundle = cache_store[cache_key]

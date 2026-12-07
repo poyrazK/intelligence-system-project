@@ -166,7 +166,7 @@ def extract_audio_representations(
 
 
 def extract_features_for_domain(domain: str, batch_size: int = 100) -> int:
-    """Extract 111 features + 3-channel Mel-spectrograms for samples lacking AudioFeature rows."""
+    """Extract 111 features + 3-channel Mel-spectrograms and regenerate missing .npy files."""
     spec_dir = SPEC_DIR / domain
     spec_dir.mkdir(parents=True, exist_ok=True)
 
@@ -179,43 +179,72 @@ def extract_features_for_domain(domain: str, batch_size: int = 100) -> int:
             .all()
         )
 
-    if not samples:
-        print(f"[Features] All samples for '{domain}' already have extracted features.")
-        return 0
-
-    print(f"[Features] Extracting 111 features + 3-ch Mel-Spectrograms for {len(samples)} '{domain}' samples...")
     total_saved = 0
-    pending: list[AudioFeature] = []
+    if samples:
+        print(f"[Features] Extracting 111 features + 3-ch Mel-Spectrograms for {len(samples)} '{domain}' samples...")
+        pending: list[AudioFeature] = []
 
-    for sample in tqdm(samples, desc=f"features:{domain}"):
-        wav_abs = PROJECT_ROOT / sample.file_path
-        feat_dict, mel_3ch, _, _, _ = extract_audio_representations(wav_abs, domain)
+        for sample in tqdm(samples, desc=f"features:{domain}"):
+            wav_abs = PROJECT_ROOT / sample.file_path
+            feat_dict, mel_3ch, _, _, _ = extract_audio_representations(wav_abs, domain)
 
-        spec_path = spec_dir / f"{sample.id}.npy"
-        np.save(spec_path, mel_3ch)
-        rel_spec_path = spec_path.relative_to(PROJECT_ROOT).as_posix()
+            spec_path = spec_dir / f"{sample.id}.npy"
+            np.save(spec_path, mel_3ch)
+            rel_spec_path = spec_path.relative_to(PROJECT_ROOT).as_posix()
 
-        pending.append(
-            AudioFeature(
-                sample_id=sample.id,
-                mel_spec_path=rel_spec_path,
-                **feat_dict,
+            pending.append(
+                AudioFeature(
+                    sample_id=sample.id,
+                    mel_spec_path=rel_spec_path,
+                    **feat_dict,
+                )
             )
-        )
 
-        if len(pending) >= batch_size:
+            if len(pending) >= batch_size:
+                with get_session() as session:
+                    session.add_all(pending)
+                total_saved += len(pending)
+                pending.clear()
+
+        if pending:
             with get_session() as session:
                 session.add_all(pending)
             total_saved += len(pending)
-            pending.clear()
 
-    if pending:
-        with get_session() as session:
-            session.add_all(pending)
-        total_saved += len(pending)
+        print(f"[Features] Saved {total_saved} AudioFeature rows and 3-ch Mel-spectrograms for '{domain}'.")
 
-    print(f"[Features] Saved {total_saved} AudioFeature rows and 3-ch Mel-spectrograms for '{domain}'.")
-    return total_saved
+    # Regenerate any missing cached .npy spectrograms (e.g., on a fresh clone using committed SQLite DB)
+    with get_session() as session:
+        existing_pairs = (
+            session.query(AudioSample.file_path, AudioFeature.mel_spec_path)
+            .join(AudioFeature, AudioSample.id == AudioFeature.sample_id)
+            .filter(AudioSample.domain == domain)
+            .order_by(AudioSample.id)
+            .all()
+        )
+
+    missing_specs = [
+        (file_path, mel_spec_path)
+        for file_path, mel_spec_path in existing_pairs
+        if not (PROJECT_ROOT / mel_spec_path).exists()
+    ]
+
+    regenerated = 0
+    if missing_specs:
+        print(f"[Features] Regenerating {len(missing_specs)} missing 3-ch Mel-spectrograms for '{domain}'...")
+        for file_path, mel_spec_path in tqdm(missing_specs, desc=f"specs:{domain}"):
+            wav_abs = PROJECT_ROOT / file_path
+            spec_path = PROJECT_ROOT / mel_spec_path
+            spec_path.parent.mkdir(parents=True, exist_ok=True)
+            y, _ = load_and_normalize_audio(wav_abs, domain)
+            mel_3ch = waveform_to_mel3ch(y, domain)
+            np.save(spec_path, mel_3ch)
+            regenerated += 1
+        print(f"[Features] Regenerated {regenerated} missing 3-ch Mel-spectrograms for '{domain}'.")
+    elif not samples:
+        print(f"[Features] All samples and spectrograms for '{domain}' are up to date.")
+
+    return total_saved + regenerated
 
 
 def main() -> None:
