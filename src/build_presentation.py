@@ -1,4 +1,4 @@
-"""Build a 13-slide widescreen PowerPoint presentation directly from SQLite and exported figures."""
+"""Build a 12-slide widescreen PowerPoint presentation directly from SQLite and exported figures."""
 
 import os
 
@@ -418,9 +418,8 @@ def _set_notes(slide, notes_text: str) -> None:
 
 
 def build_presentation() -> Path:
-    """Generate docs/Project24_Presentation.pptx (13 slides) using live SQLite metrics and figures."""
+    """Generate docs/Project24_Presentation.pptx (12 slides) using live SQLite metrics and figures."""
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    er_png = generate_er_diagram_png()
     if not (FIGURES_DIR / "benchmark_comparison.png").exists() or not (FIGURES_DIR / "shap_top_features.png").exists():
         generate_figures()
 
@@ -431,7 +430,7 @@ def build_presentation() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
-    total_slides = 13
+    total_slides = 12
 
     run_map = {(r.domain, r.split_strategy, r.model_name): r for r in runs}
 
@@ -615,55 +614,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 5: End-to-End Pipeline & SQLite Schema
-    # =========================================================================
-    s5 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s5, "04 / Architecture & Database", "End-to-End Pipeline & SQLite Schema", 5, total_slides)
-
-    stages = [
-        ("1. Fetch", "Zenodo WAVs", C_INK),
-        ("2. SQLite", "audio_samples", C_ACCENT),
-        ("3. Features", "111 + 3-Ch Map", C_TEAL),
-        ("4. Train", "6 Model Families", C_ACCENT),
-        ("5. XAI & UI", "SHAP + Streamlit", C_INK),
-    ]
-    for i, (st_title, st_body, st_col) in enumerate(stages):
-        sx = 0.65 + i * 2.478
-        _add_rect(s5, sx, 1.36, 2.12, 1.18, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-        _add_rect(s5, sx, 1.36, 2.12, 0.38, fill_color=st_col, border_color=None)
-        _add_textbox(s5, sx + 0.08, 1.39, 1.96, 0.32, st_title, font_size=10.5, bold=True, color=C_CARD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        _add_textbox(s5, sx + 0.10, 1.82, 1.92, 0.62, st_body, font_size=11, color=C_MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        if i < len(stages) - 1:
-            _add_textbox(s5, sx + 2.14, 1.76, 0.32, 0.40, "->", font_size=14, bold=True, color=C_LIGHT_INK, font_name=FONT_MONO, align=PP_ALIGN.CENTER)
-
-    _add_rect(s5, 0.65, 2.76, 7.55, 4.05, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_picture_fit(s5, er_png, 0.80, 2.90, 7.25, 3.77)
-
-    _add_rect(s5, 8.42, 2.76, 4.26, 4.05, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s5, 8.42, 2.76, 4.26, 0.07, fill_color=C_ACCENT, border_color=None)
-    _add_textbox(s5, 8.66, 2.98, 3.78, 0.36, "SQLite Highlights", font_size=15, bold=True, color=C_ACCENT)
-    _add_bullets(
-        s5, 8.66, 3.46, 3.78, 3.15,
-        [
-            ("4 Linked Tables:", "Samples, 111 features, model runs, and predictions."),
-            ("Consistent Splits:", "Every model trains and tests on identical database splits."),
-            ("SQL Explorer:", "Read-only SELECT/WITH queries and CSV export in the dashboard."),
-        ],
-        font_size=12,
-        space_after=13,
-    )
-
-    _set_notes(
-        s5,
-        "Walk top-to-bottom from Zenodo ingestion into SQLite to feature computation, training, and interactive inference. "
-        "The ER diagram shows strict foreign-key links across all 4 tables."
-    )
-
-    # =========================================================================
-    # SLIDE 6: Two Audio Representations
+    # SLIDE 5: Two Audio Representations
     # =========================================================================
     s6 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s6, "05 / Feature Engineering", "Two Audio Representations", 6, total_slides)
+    _add_header_and_footer(s6, "04 / Feature Engineering", "Two Audio Representations", 5, total_slides)
 
     _add_rect(s6, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s6, 0.65, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
@@ -702,10 +656,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 7: Which Algorithms We Used & Why
+    # SLIDE 6: Which Algorithms We Used & Why
     # =========================================================================
     s7 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s7, "06 / Algorithms", "Which Algorithms We Used & Why", 7, total_slides)
+    _add_header_and_footer(s7, "05 / Algorithms", "Which Algorithms We Used & Why", 6, total_slides)
 
     _add_table(
         s7, 0.65, 1.42, 12.03, 5.25,
@@ -730,10 +684,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 8: How We Optimized Model Performance
+    # SLIDE 7: How We Optimized Model Performance
     # =========================================================================
     s8 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s8, "07 / Optimization", "How We Optimized Model Performance", 8, total_slides)
+    _add_header_and_footer(s8, "06 / Optimization", "How We Optimized Model Performance", 7, total_slides)
 
     opt_cards = [
         ("1. Better Features", C_ACCENT, "Expanded 68 → 111 features (deltas + YIN pitch) and stacked 3-channel Log-Mel maps."),
@@ -769,10 +723,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 9: Benchmark Results
+    # SLIDE 8: Benchmark Results
     # =========================================================================
     s9 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s9, "08 / Benchmark Results", "Supervised Performance Across Both Domains", 9, total_slides)
+    _add_header_and_footer(s9, "07 / Benchmark Results", "Supervised Performance Across Both Domains", 8, total_slides)
 
     _add_rect(s9, 0.65, 1.38, 7.05, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_picture_fit(s9, FIGURES_DIR / "benchmark_comparison.png", 0.80, 1.53, 6.75, 5.08)
@@ -818,10 +772,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 10: Harder Tests (Unseen Speakers & Normal-Only Baselines)
+    # SLIDE 9: Harder Tests (Unseen Speakers & Normal-Only Baselines)
     # =========================================================================
     s10 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s10, "09 / Harder Tests", "Unseen Speakers & Normal-Only Baselines", 10, total_slides)
+    _add_header_and_footer(s10, "08 / Harder Tests", "Unseen Speakers & Normal-Only Baselines", 9, total_slides)
 
     _add_rect(s10, 0.65, 1.38, 5.85, 3.95, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s10, 0.65, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
@@ -896,10 +850,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 11: Explainable AI (SHAP & Grad-CAM)
+    # SLIDE 10: Explainable AI (SHAP & Grad-CAM)
     # =========================================================================
     s11 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s11, "10 / Explainable AI", "Why Models Predict What They Do", 11, total_slides)
+    _add_header_and_footer(s11, "09 / Explainable AI", "Why Models Predict What They Do", 10, total_slides)
 
     _add_rect(s11, 0.65, 1.38, 8.10, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_picture_fit(s11, FIGURES_DIR / "shap_top_features.png", 0.80, 1.53, 7.80, 5.08)
@@ -925,10 +879,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 12: Live Interface (Streamlit Dashboard)
+    # SLIDE 11: Live Interface (Streamlit Dashboard)
     # =========================================================================
     s12 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s12, "11 / Live Interface", "Interactive Streamlit Dashboard", 12, total_slides)
+    _add_header_and_footer(s12, "10 / Live Interface", "Interactive Streamlit Dashboard", 11, total_slides)
 
     _add_rect(s12, 0.65, 1.38, 8.25, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_picture_fit(s12, FIGURES_DIR / "ui_benchmarks.png", 0.77, 1.50, 8.01, 5.14)
@@ -954,10 +908,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 13: Key Takeaways & Future Work
+    # SLIDE 12: Key Takeaways & Future Work
     # =========================================================================
     s13 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s13, "12 / Conclusions", "Key Takeaways & Future Work", 13, total_slides)
+    _add_header_and_footer(s13, "11 / Conclusions", "Key Takeaways & Future Work", 12, total_slides)
 
     _add_rect(s13, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s13, 0.65, 1.38, 5.85, 0.07, fill_color=C_GREEN, border_color=None)
