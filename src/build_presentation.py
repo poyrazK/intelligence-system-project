@@ -476,47 +476,35 @@ def build_presentation() -> Path:
     s2 = prs.slides.add_slide(blank_layout)
     _add_header_and_footer(s2, "01 / Problem & Scope", "Problem Statement & Project Goals", 2, total_slides)
 
-    _add_rect(s2, 0.65, 1.38, 5.85, 4.10, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s2, 0.65, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
-    _add_textbox(s2, 0.90, 1.62, 5.35, 0.38, "Track A: Machine Fault Detection", font_size=16, bold=True, color=C_ACCENT)
+    _add_rect(s2, 0.65, 1.65, 5.85, 4.75, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
+    _add_rect(s2, 0.65, 1.65, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
+    _add_textbox(s2, 0.90, 1.95, 5.35, 0.42, "Track A: Machine Fault Detection", font_size=18, bold=True, color=C_ACCENT)
     _add_bullets(
-        s2, 0.90, 2.15, 5.35, 3.10,
+        s2, 0.90, 2.65, 5.35, 3.40,
         [
             ("Goal:", "Flag abnormal operation from 10-second pump clips."),
             ("Challenge:", "Factory noise and variation across 4 pumps."),
-            ("Evaluation:", "Compare supervised vs. normal-only anomaly models."),
         ],
-        font_size=13,
-        space_after=12,
+        font_size=15,
+        space_after=20,
     )
 
-    _add_rect(s2, 6.83, 1.38, 5.85, 4.10, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s2, 6.83, 1.38, 5.85, 0.07, fill_color=C_TEAL, border_color=None)
-    _add_textbox(s2, 7.08, 1.62, 5.35, 0.38, "Track B: Speech Emotion Recognition", font_size=16, bold=True, color=C_TEAL)
+    _add_rect(s2, 6.83, 1.65, 5.85, 4.75, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
+    _add_rect(s2, 6.83, 1.65, 5.85, 0.07, fill_color=C_TEAL, border_color=None)
+    _add_textbox(s2, 7.08, 1.95, 5.35, 0.42, "Track B: Speech Emotion Recognition", font_size=18, bold=True, color=C_TEAL)
     _add_bullets(
-        s2, 7.08, 2.15, 5.35, 3.10,
+        s2, 7.08, 2.65, 5.35, 3.40,
         [
             ("Goal:", "Classify English speech into 8 emotion classes."),
             ("Challenge:", "Pitch, tone, and delivery vary across speakers."),
-            ("Evaluation:", "Test both a standard split and 4 unseen speakers."),
         ],
-        font_size=13,
-        space_after=12,
-    )
-
-    _add_rect(s2, 0.65, 5.72, 12.03, 1.05, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s2, 0.65, 5.72, 0.08, 1.05, fill_color=C_INK, border_color=None)
-    _add_bullets(
-        s2, 0.92, 5.95, 11.55, 0.65,
-        [("Core Deliverables:", "Python + SQLite pipeline, 6 algorithm families compared, SHAP + Grad-CAM explanations, and a live Streamlit dashboard.")],
-        font_size=12.5,
-        space_after=0,
+        font_size=15,
+        space_after=20,
     )
 
     _set_notes(
         s2,
-        "Summarize the two parallel tasks (industrial pump fault detection and 8-class speech emotion recognition) "
-        "plus the unified engineering deliverables built around SQLite, explainability, and Streamlit."
+        "Summarize the two parallel tasks: industrial pump fault detection and 8-class speech emotion recognition."
     )
 
     # =========================================================================
