@@ -918,21 +918,23 @@ def build_presentation() -> Path:
     _add_rect(s7_demo, 9.70, 1.38, 2.98, 0.07, fill_color=C_ACCENT, border_color=None)
     _add_textbox(s7_demo, 9.90, 1.58, 2.58, 0.36, "Demo Highlights", font_size=14.5, bold=True, color=C_ACCENT)
     _add_bullets(
-        s7_demo, 9.90, 2.08, 2.58, 4.10,
+        s7_demo, 9.90, 2.02, 2.58, 4.20,
         [
-            ("Pump Fault Test:", "Real-time prediction on held-out MIMII audio."),
+            ("Pump & Hard Samples:", "Real-time verdict & borderline test clips."),
             ("Signal & XAI:", "Waveform, Log-Mel map, SHAP & Grad-CAM."),
-            ("Speech Emotion:", "8-class RAVDESS clip classification."),
-            ("SQLite Explorer:", "Live read-only SQL queries & CSV export."),
+            ("Upload, Mic & Log:", ".wav upload, mic capture & SQLite CSV."),
+            ("Speech Emotion (8-Cls):", "ResNet18 predictions & explanations."),
+            ("Benchmarks, SQL & Docs:", "Live metrics, custom SQL & ER gallery."),
         ],
-        font_size=11.5,
-        space_after=12,
+        font_size=11,
+        space_after=10,
     )
 
     _set_notes(
         s7_demo,
-        "Play the embedded live Streamlit walkthrough showing pump fault detection, waveform/spectrogram visualization, "
-        "SHAP & Grad-CAM explanations, 8-class speech emotion recognition, and the SQLite SQL Explorer."
+        "Play the embedded 10-feature Streamlit walkthrough covering live pump & hard sample inference, "
+        "acoustic signal plots, SHAP & Grad-CAM, upload/mic/live log, speech emotion recognition, "
+        "model benchmarks, SQLite live SQL queries, and system architecture."
     )
 
     prs.save(out_path)

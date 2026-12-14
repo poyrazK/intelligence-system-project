@@ -27,7 +27,7 @@ Dual-domain audio intelligence system built with Python, SQLite (SQLAlchemy ORM)
 - **Report & Presentation:**
   - `docs/Project24_Report.md` & `docs/Project24_Report.pdf`: Academic project report (Markdown & printable A4 PDF).
   - `docs/Project24_Presentation.pptx`: 7-slide widescreen presentation deck focused on the best model per pipeline (`Random Forest` for pump fault, `ResNet18` for speech emotion) with an embedded UI demo video.
-  - `docs/Project24_Demo.mp4`: Recorded 1280×720 H.264 Streamlit UI walkthrough demonstrating pump fault detection, acoustic visualizations, SHAP/Grad-CAM, speech emotion recognition, and the SQLite Explorer.
+  - `docs/Project24_Demo.mp4`: Recorded 10-feature 1280×720 H.264 Streamlit UI walkthrough (~68 s) with dynamic bottom feature banner covering live inference, hard samples, acoustic plots, SHAP/Grad-CAM, CSV live log, upload/mic inputs, benchmarks, live SQL queries, and architecture.
 - **Streamlit Dashboard (`app.py`):**
   - Live `.wav` upload, **live microphone recording** (`st.audio_input`), or SQLite test-sample analysis with cached model inference.
   - Interactive ROC curves, CNN learning curves, confusion matrices, SQL explorer with CSV downloads, and ER diagram.
