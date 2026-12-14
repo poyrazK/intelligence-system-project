@@ -1,4 +1,4 @@
-"""Build a 7-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
+"""Build a 6-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
 
 import os
 
@@ -502,7 +502,7 @@ def generate_best_models_chart_png(run_map: Dict[Tuple[str, str, str], ModelRun]
 
 
 def build_presentation() -> Path:
-    """Generate docs/Project24_Presentation.pptx (7 slides) focused on the best model per pipeline."""
+    """Generate docs/Project24_Presentation.pptx (6 slides) focused on the best model per pipeline."""
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     counts, runs = _load_live_metrics()
@@ -512,7 +512,7 @@ def build_presentation() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
-    total_slides = 7
+    total_slides = 6
 
     run_map = {(r.domain, r.split_strategy, r.model_name): r for r in runs}
 
@@ -521,7 +521,6 @@ def build_presentation() -> Path:
 
     mf_rf = run_map[("machine_fault", "stratified", "RandomForest")]
     se_cnn = run_map[("speech_emotion", "stratified", "2D-CNN")]
-    se_cnn_spk = run_map[("speech_emotion", "speaker_independent", "2D-CNN")]
 
     # =========================================================================
     # SLIDE 1: Title Slide
@@ -784,48 +783,6 @@ def build_presentation() -> Path:
         s7,
         "Show the exact before/after gains for each pipeline's final model: richer acoustic features + GridSearchCV for Random Forest "
         "(+3.65 pp), and transfer learning + SpecAugment for ResNet18 (+26.85 pp)."
-    )
-
-    # =========================================================================
-    # SLIDE 7: Key Takeaways & Future Work
-    # =========================================================================
-    s10 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s10, "06 / Conclusions", "Key Takeaways & Future Work", 7, total_slides)
-
-    _add_rect(s10, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s10, 0.65, 1.38, 5.85, 0.07, fill_color=C_GREEN, border_color=None)
-    _add_textbox(s10, 0.90, 1.60, 5.35, 0.38, "Key Takeaways", font_size=16, bold=True, color=C_GREEN)
-    _add_bullets(
-        s10, 0.90, 2.15, 5.35, 4.35,
-        [
-            ("Pump Detection:", f"Random Forest achieved {_fmt_pct(mf_rf.accuracy)} Acc and {_fmt_pct(mf_rf.roc_auc)} ROC-AUC on 111 acoustic features."),
-            ("Speech Emotion:", f"Pretrained ResNet18 reached {_fmt_pct(se_cnn.accuracy)} Acc and {_fmt_pct(se_cnn.roc_auc)} AUC (+26.85 pp over scratch)."),
-            ("Unseen Speakers:", f"ResNet18 held {_fmt_pct(se_cnn_spk.accuracy)} Acc ({_fmt_pct(se_cnn_spk.roc_auc)} AUC) on 4 completely unseen actors."),
-            ("Explainable App:", "Verified pipeline with SHAP, Grad-CAM, 4/4 pytest checks, and live Streamlit mic testing."),
-        ],
-        font_size=12,
-        space_after=13,
-    )
-
-    _add_rect(s10, 6.83, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s10, 6.83, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
-    _add_textbox(s10, 7.08, 1.60, 5.35, 0.38, "Future Work", font_size=16, bold=True, color=C_ACCENT)
-    _add_bullets(
-        s10, 7.08, 2.15, 5.35, 4.35,
-        [
-            ("Speech Foundation Models:", "Test Wav2Vec2 or HuBERT for stronger unseen-speaker accuracy."),
-            ("More Machines:", "Extend fault detection to fans, sliders, valves, and noisier factories."),
-            ("Unlabeled Data:", "Explore spectrogram autoencoders for label-free industrial monitoring."),
-            ("Edge Deployment:", "Export Random Forest and ResNet18 to ONNX for low-latency on-device alerts."),
-        ],
-        font_size=12,
-        space_after=13,
-    )
-
-    _set_notes(
-        s10,
-        "Close with the core headline results for Random Forest (Pump) and ResNet18 (Speech), "
-        "explainability + live app delivery, and four practical extensions."
     )
 
     prs.save(out_path)
