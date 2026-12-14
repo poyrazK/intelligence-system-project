@@ -33,6 +33,9 @@ C_TEAL = RGBColor(0x0F, 0x76, 0x6E)
 C_GREEN = RGBColor(0x15, 0x80, 0x3D)
 C_AMBER = RGBColor(0xB4, 0x53, 0x09)
 C_ROW_ALT = RGBColor(0xF4, 0xF3, 0xEF)
+C_BEST_BLUE_BG = RGBColor(0xDB, 0xEA, 0xFE)
+C_BEST_TEAL_BG = RGBColor(0xCC, 0xFB, 0xF1)
+C_BEST_GREEN_BG = RGBColor(0xDC, 0xFC, 0xE7)
 
 FONT_SANS = "Inter"
 FONT_MONO = "Menlo"
@@ -373,6 +376,8 @@ def _add_table(
     col_widths: List[float] | None = None,
     font_size: int = 10,
     right_align_from: int = 2,
+    highlight_rows: Dict[int, Tuple[RGBColor, RGBColor]] | None = None,
+    highlight_cells: Dict[Tuple[int, int], Tuple[RGBColor, RGBColor]] | None = None,
 ) -> None:
     tbl_shape = slide.shapes.add_table(
         len(rows) + 1, len(headers), Inches(left), Inches(top), Inches(width), Inches(height)
@@ -397,8 +402,14 @@ def _add_table(
         r.font.color.rgb = C_CARD
 
     for r_idx, row in enumerate(rows, start=1):
-        bg = C_CARD if r_idx % 2 == 1 else C_ROW_ALT
+        data_row_idx = r_idx - 1
+        base_bg = C_CARD if r_idx % 2 == 1 else C_ROW_ALT
+        row_hl = highlight_rows.get(data_row_idx) if highlight_rows else None
         for c_idx, val in enumerate(row):
+            cell_hl = highlight_cells.get((data_row_idx, c_idx)) if highlight_cells else None
+            active_hl = cell_hl or row_hl
+            bg = active_hl[0] if active_hl else base_bg
+            fg = active_hl[1] if active_hl else C_INK
             cell = tbl.cell(r_idx, c_idx)
             cell.fill.solid()
             cell.fill.fore_color.rgb = bg
@@ -409,8 +420,8 @@ def _add_table(
             r.text = val
             r.font.name = FONT_MONO if c_idx >= right_align_from else FONT_SANS
             r.font.size = Pt(font_size)
-            r.font.bold = c_idx == 0
-            r.font.color.rgb = C_INK
+            r.font.bold = True if active_hl else (c_idx == 0)
+            r.font.color.rgb = fg
 
 
 def _set_notes(slide, notes_text: str) -> None:
@@ -688,6 +699,7 @@ def build_presentation() -> Path:
         col_widths=[1.95, 1.85, 2.85, 2.88, 2.50],
         font_size=11,
         right_align_from=4,
+        highlight_cells={(3, 4): (C_BEST_GREEN_BG, C_GREEN)},
     )
 
     _set_notes(
@@ -722,13 +734,21 @@ def build_presentation() -> Path:
         space_after=8,
     )
 
+    comp_models = ("RandomForest", "SVM", "XGBoost", "2D-CNN")
     comp_rows = []
-    for m_name in ("RandomForest", "SVM", "XGBoost", "2D-CNN"):
+    pump_f1s = []
+    speech_f1s = []
+    for m_name in comp_models:
         rm = run_map.get(("machine_fault", "stratified", m_name))
         rs = run_map.get(("speech_emotion", "stratified", m_name))
+        pump_f1s.append(rm.f1_macro if rm else -1.0)
+        speech_f1s.append(rs.f1_macro if rs else -1.0)
         m_str = f"{_fmt_pct(rm.accuracy)} / {_fmt_pct(rm.roc_auc)}" if rm else "-"
         s_str = f"{_fmt_pct(rs.accuracy)} / {_fmt_pct(rs.roc_auc)}" if rs else "-"
         comp_rows.append([m_name, m_str, s_str])
+
+    best_pump_idx = max(range(len(comp_models)), key=lambda idx: pump_f1s[idx])
+    best_speech_idx = max(range(len(comp_models)), key=lambda idx: speech_f1s[idx])
 
     _add_table(
         s9, 7.92, 3.42, 4.76, 3.34,
@@ -737,6 +757,10 @@ def build_presentation() -> Path:
         col_widths=[1.46, 1.65, 1.65],
         font_size=10,
         right_align_from=1,
+        highlight_cells={
+            (best_pump_idx, 1): (C_BEST_BLUE_BG, C_ACCENT),
+            (best_speech_idx, 2): (C_BEST_TEAL_BG, C_TEAL),
+        },
     )
 
     _set_notes(
@@ -772,6 +796,7 @@ def build_presentation() -> Path:
         col_widths=[1.55, 1.25, 1.25, 1.30],
         font_size=10.5,
         right_align_from=1,
+        highlight_rows={0: (C_BEST_TEAL_BG, C_TEAL)},
     )
 
     _add_rect(s10, 6.83, 1.38, 5.85, 3.95, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
@@ -799,6 +824,7 @@ def build_presentation() -> Path:
         col_widths=[1.75, 1.40, 1.10, 1.10],
         font_size=10.5,
         right_align_from=2,
+        highlight_rows={0: (C_BEST_BLUE_BG, C_ACCENT)},
     )
 
     se_cnn_spk = run_map.get(("speech_emotion", "speaker_independent", "2D-CNN"))

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import List
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 import numpy as np
 
 from db.database import get_session
@@ -120,7 +121,14 @@ def generate_figures() -> List[Path]:
     saved: List[Path] = []
 
     # 1. Benchmark Comparison (Stratified across both domains)
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+    fig.patch.set_facecolor("#FFFFFF")
+    legend_handles = [
+        Patch(facecolor="#1D4ED8", label="Best: Accuracy (%)"),
+        Patch(facecolor="#0F766E", label="Best: Macro F1 (%)"),
+        Patch(facecolor="#15803D", label="Best: ROC-AUC (%)"),
+        Patch(facecolor="#94A3B8", label="Other Models"),
+    ]
     for ax, domain in zip(axes, ["machine_fault", "speech_emotion"]):
         runs = _get_latest_runs(domain, "stratified")
         if not runs:
@@ -129,18 +137,80 @@ def generate_figures() -> List[Path]:
         accs = [r.accuracy * 100 for r in runs]
         f1s = [r.f1_macro * 100 for r in runs]
         aucs = [r.roc_auc * 100 for r in runs]
+        best_idx = int(np.argmax(f1s))
+        best_accent = "#1D4ED8" if domain == "machine_fault" else "#0F766E"
+        band_tint = "#EFF6FF" if domain == "machine_fault" else "#F0FDFA"
+
+        ax.set_facecolor("#FFFFFF")
+        ax.axvspan(best_idx - 0.44, best_idx + 0.44, color=band_tint, zorder=0)
+
         x = np.arange(len(names))
         w = 0.25
-        ax.bar(x - w, accs, w, label="Accuracy (%)")
-        ax.bar(x, f1s, w, label="Macro F1 (%)")
-        ax.bar(x + w, aucs, w, label="ROC-AUC (%)")
+        acc_colors = ["#1D4ED8" if i == best_idx else "#CBD5E1" for i in range(len(names))]
+        f1_colors = ["#0F766E" if i == best_idx else "#94A3B8" for i in range(len(names))]
+        auc_colors = ["#15803D" if i == best_idx else "#64748B" for i in range(len(names))]
+
+        ax.bar(x - w, accs, w, color=acc_colors, zorder=3)
+        ax.bar(x, f1s, w, color=f1_colors, zorder=3)
+        ax.bar(x + w, aucs, w, color=auc_colors, zorder=3)
+
+        for dx, val, col in [
+            (-w, accs[best_idx], "#1D4ED8"),
+            (0.0, f1s[best_idx], "#0F766E"),
+            (w, aucs[best_idx], "#15803D"),
+        ]:
+            ax.text(
+                best_idx + dx,
+                val + 1.4,
+                f"{val:.1f}",
+                ha="center",
+                va="bottom",
+                fontsize=7.5,
+                fontweight="bold",
+                color=col,
+                zorder=4,
+            )
+
+        top_y = max(accs[best_idx], f1s[best_idx], aucs[best_idx])
+        ax.text(
+            best_idx,
+            top_y + 7.0,
+            "BEST",
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold",
+            color=best_accent,
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=best_accent, linewidth=1.0),
+            zorder=5,
+        )
+
         ax.set_xticks(x)
-        ax.set_xticklabels(names, rotation=12)
-        ax.set_ylim(0, 108)
-        ax.set_title(DOMAINS[domain]["display_name"])
-        ax.grid(axis="y", linestyle="--", alpha=0.4)
-        ax.legend(loc="lower right", fontsize=8)
-    fig.suptitle("Supervised Model Benchmark Comparison (Stratified Held-Out Test Split)", fontsize=13)
+        ax.set_xticklabels(names, rotation=10)
+        for tick_idx, tick_lbl in enumerate(ax.get_xticklabels()):
+            if tick_idx == best_idx:
+                tick_lbl.set_fontweight("bold")
+                tick_lbl.set_color(best_accent)
+            else:
+                tick_lbl.set_color("#44403C")
+        ax.set_ylim(0, 114)
+        ax.set_ylabel("Score (%)", color="#44403C", fontsize=9.5)
+        ax.set_title(DOMAINS[domain]["display_name"], fontweight="bold", color="#141413", fontsize=11)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color("#D6D3CD")
+        ax.spines["bottom"].set_color("#D6D3CD")
+        ax.grid(axis="y", linestyle="--", alpha=0.35, zorder=1)
+        ax.legend(
+            handles=legend_handles,
+            loc="lower right",
+            fontsize=8,
+            frameon=True,
+            facecolor="#FFFFFF",
+            edgecolor="#E4E2DC",
+            framealpha=0.96,
+        )
+    fig.suptitle("Supervised Model Benchmark Comparison (Stratified Held-Out Test Split)", fontsize=13, fontweight="bold", color="#141413")
     plt.tight_layout()
     p1 = FIGURES_DIR / "benchmark_comparison.png"
     fig.savefig(p1, dpi=300)
