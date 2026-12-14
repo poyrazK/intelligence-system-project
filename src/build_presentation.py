@@ -1,4 +1,4 @@
-"""Build a 9-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
+"""Build an 8-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
 
 import os
 
@@ -21,7 +21,6 @@ from db.database import get_session
 from db.models import ModelRun
 from db.queries import get_table_counts
 from src.config import DOCS_DIR, FIGURES_DIR
-from src.generate_report_docs import generate_figures
 
 # Swiss / Acoustic Lab editorial palette
 C_BG = RGBColor(0xF8, 0xF7, 0xF4)       # Warm archival paper
@@ -503,10 +502,8 @@ def generate_best_models_chart_png(run_map: Dict[Tuple[str, str, str], ModelRun]
 
 
 def build_presentation() -> Path:
-    """Generate docs/Project24_Presentation.pptx (9 slides) focused on the best model per pipeline."""
+    """Generate docs/Project24_Presentation.pptx (8 slides) focused on the best model per pipeline."""
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    if not (FIGURES_DIR / "shap_top_features.png").exists():
-        generate_figures()
 
     counts, runs = _load_live_metrics()
     out_path = DOCS_DIR / "Project24_Presentation.pptx"
@@ -515,7 +512,7 @@ def build_presentation() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
-    total_slides = 9
+    total_slides = 8
 
     run_map = {(r.domain, r.split_strategy, r.model_name): r for r in runs}
 
@@ -832,39 +829,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 8: Explainable AI (SHAP & Grad-CAM)
-    # =========================================================================
-    s9 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s9, "07 / Explainable AI", "Why Our Models Predict What They Do", 8, total_slides)
-
-    _add_rect(s9, 0.65, 1.38, 8.10, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_picture_fit(s9, FIGURES_DIR / "shap_top_features.png", 0.80, 1.53, 7.80, 5.08)
-
-    _add_rect(s9, 8.95, 1.38, 3.73, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s9, 8.95, 1.38, 3.73, 0.07, fill_color=C_ACCENT, border_color=None)
-    _add_textbox(s9, 9.18, 1.60, 3.27, 0.38, "SHAP & Grad-CAM Insights", font_size=15.5, bold=True, color=C_ACCENT)
-    _add_bullets(
-        s9, 9.18, 2.15, 3.27, 4.35,
-        [
-            ("Pump Faults (Random Forest):", "TreeSHAP shows peak pitch (pitch_f0_max) and mid-band MFCCs drive anomaly alerts."),
-            ("Speech Emotions (SHAP):", "MFCC timbre (mfcc_2, mfcc_5) and pitch spread (pitch_f0_std) separate emotions."),
-            ("ResNet18 (Grad-CAM):", "Highlights the exact time–frequency regions behind each CNN decision in Streamlit."),
-        ],
-        font_size=12,
-        space_after=14,
-    )
-
-    _set_notes(
-        s9,
-        "Show global SHAP feature importance side by side cleanly, paired with how Grad-CAM "
-        "explains individual ResNet18 speech emotion predictions in the Streamlit app."
-    )
-
-    # =========================================================================
-    # SLIDE 9: Key Takeaways & Future Work
+    # SLIDE 8: Key Takeaways & Future Work
     # =========================================================================
     s10 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s10, "08 / Conclusions", "Key Takeaways & Future Work", 9, total_slides)
+    _add_header_and_footer(s10, "07 / Conclusions", "Key Takeaways & Future Work", 8, total_slides)
 
     _add_rect(s10, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s10, 0.65, 1.38, 5.85, 0.07, fill_color=C_GREEN, border_color=None)
