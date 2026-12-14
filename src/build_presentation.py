@@ -1,4 +1,4 @@
-"""Build an 8-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
+"""Build a 7-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
 
 import os
 
@@ -502,7 +502,7 @@ def generate_best_models_chart_png(run_map: Dict[Tuple[str, str, str], ModelRun]
 
 
 def build_presentation() -> Path:
-    """Generate docs/Project24_Presentation.pptx (8 slides) focused on the best model per pipeline."""
+    """Generate docs/Project24_Presentation.pptx (7 slides) focused on the best model per pipeline."""
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     counts, runs = _load_live_metrics()
@@ -512,7 +512,7 @@ def build_presentation() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
-    total_slides = 8
+    total_slides = 7
 
     run_map = {(r.domain, r.split_strategy, r.model_name): r for r in runs}
 
@@ -674,52 +674,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 5: Feature Engineering (Per Pipeline)
-    # =========================================================================
-    s5 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s5, "04 / Feature Engineering", "Audio Representations per Pipeline", 5, total_slides)
-
-    _add_rect(s5, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s5, 0.65, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
-    _add_textbox(s5, 0.90, 1.60, 5.35, 0.40, "111 Tabular Features → Random Forest (Pump)", font_size=15, bold=True, color=C_ACCENT)
-    _add_bullets(
-        s5, 0.90, 2.18, 5.35, 4.30,
-        [
-            ("MFCCs & Deltas (80):", "Overall timbre and how tone shifts over time."),
-            ("Chroma & Contrast (19):", "Harmonic energy and spectral peaks vs. valleys."),
-            ("YIN Pitch F0 (4):", "Mean, spread, minimum, and maximum pitch."),
-            ("Energy & Brightness (8):", "Loudness (RMS), centroid, bandwidth, rolloff, ZCR."),
-        ],
-        font_size=12.5,
-        space_after=14,
-    )
-
-    _add_rect(s5, 6.83, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s5, 6.83, 1.38, 5.85, 0.07, fill_color=C_TEAL, border_color=None)
-    _add_textbox(s5, 7.08, 1.60, 5.35, 0.40, "3-Channel Spectrogram → ResNet18 (Speech)", font_size=15, bold=True, color=C_TEAL)
-    _add_bullets(
-        s5, 7.08, 2.18, 5.35, 4.30,
-        [
-            ("Channel 1 (Log-Mel):", "Sound energy across 64 Mel bands × 128 time frames."),
-            ("Channel 2 (Delta):", "How quickly spectral energy changes over time."),
-            ("Channel 3 (Delta-Delta):", "Acceleration of spectral changes."),
-            ("Why Both?", "Summary statistics suit steady pump sound; spectrograms preserve speech timing."),
-        ],
-        font_size=12.5,
-        space_after=14,
-    )
-
-    _set_notes(
-        s5,
-        "Explain how each pipeline matches the acoustic structure of its signal: 111 summary features for steady pump textures "
-        "with Random Forest, and 3-channel Log-Mel spectrograms preserving vocal prosody timing for ResNet18."
-    )
-
-    # =========================================================================
-    # SLIDE 6: Best Model Chosen for Each Pipeline
+    # SLIDE 5: Best Model Chosen for Each Pipeline
     # =========================================================================
     s6 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s6, "05 / Selected Models", "Best Model Chosen for Each Pipeline", 6, total_slides)
+    _add_header_and_footer(s6, "04 / Selected Models", "Best Model Chosen for Each Pipeline", 5, total_slides)
 
     _add_rect(s6, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s6, 0.65, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
@@ -778,10 +736,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 7: Optimization of Both Winning Models
+    # SLIDE 6: Optimization of Both Winning Models
     # =========================================================================
     s7 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s7, "06 / Optimization", "How We Optimized Both Winning Models", 7, total_slides)
+    _add_header_and_footer(s7, "05 / Optimization", "How We Optimized Both Winning Models", 6, total_slides)
 
     _add_rect(s7, 0.65, 1.38, 5.85, 2.45, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s7, 0.65, 1.38, 5.85, 0.07, fill_color=C_ACCENT, border_color=None)
@@ -829,10 +787,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 8: Key Takeaways & Future Work
+    # SLIDE 7: Key Takeaways & Future Work
     # =========================================================================
     s10 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s10, "07 / Conclusions", "Key Takeaways & Future Work", 8, total_slides)
+    _add_header_and_footer(s10, "06 / Conclusions", "Key Takeaways & Future Work", 7, total_slides)
 
     _add_rect(s10, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s10, 0.65, 1.38, 5.85, 0.07, fill_color=C_GREEN, border_color=None)
