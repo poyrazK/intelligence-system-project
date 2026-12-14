@@ -442,41 +442,27 @@ def build_presentation() -> Path:
     # =========================================================================
     s1 = prs.slides.add_slide(blank_layout)
     _set_bg(s1, C_BG)
-    _add_rect(s1, 0.75, 0.75, 0.08, 3.35, fill_color=C_ACCENT, border_color=None)
+    _add_rect(s1, 0.75, 1.95, 0.08, 3.45, fill_color=C_ACCENT, border_color=None)
     _add_textbox(
-        s1, 1.05, 0.80, 10.5, 0.35,
+        s1, 1.05, 2.02, 10.5, 0.35,
         "INTRODUCTION TO INTELLIGENT SYSTEMS  |  PROJECT #24",
         font_size=11, bold=True, color=C_ACCENT, font_name=FONT_MONO,
     )
     _add_textbox(
-        s1, 1.05, 1.25, 11.4, 1.45,
+        s1, 1.05, 2.50, 11.4, 1.50,
         "Machine Fault & Speech Emotion Detection\nfrom Audio Signals",
-        font_size=36, bold=True, color=C_INK,
+        font_size=40, bold=True, color=C_INK,
     )
     _add_textbox(
-        s1, 1.05, 2.85, 11.0, 0.55,
+        s1, 1.05, 4.18, 11.0, 0.55,
         "Dual-domain audio classification with SQLite, Explainable AI, and Streamlit.",
-        font_size=16, color=C_MUTED,
+        font_size=17, color=C_MUTED,
     )
     _add_textbox(
-        s1, 1.05, 3.60, 11.0, 0.40,
+        s1, 1.05, 4.92, 11.0, 0.40,
         "Data: MIMII Pump & RAVDESS  |  Python, SQLite, PyTorch, Streamlit",
-        font_size=11, color=C_LIGHT_INK, font_name=FONT_MONO,
+        font_size=11.5, color=C_LIGHT_INK, font_name=FONT_MONO,
     )
-
-    kpis = [
-        (f"{counts['audio_samples']:,}", "Audio Clips", "912 Pump + 1,440 Speech"),
-        ("111 + 3-Ch", "Audio Features", "Tabular + 3-Ch Mel Map"),
-        (f"{counts['model_runs']}", "Model Runs", "6 Algorithm Families"),
-        ("SHAP + CAM", "Explainable AI", "Live Streamlit App"),
-    ]
-    for i, (val, lbl, sub) in enumerate(kpis):
-        cx = 0.75 + i * 3.02
-        _add_rect(s1, cx, 4.85, 2.82, 1.80, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-        _add_rect(s1, cx, 4.85, 2.82, 0.06, fill_color=C_ACCENT if i == 0 else C_INK, border_color=None)
-        _add_textbox(s1, cx + 0.18, 5.06, 2.46, 0.55, val, font_size=24, bold=True, color=C_INK, font_name=FONT_MONO)
-        _add_textbox(s1, cx + 0.18, 5.68, 2.46, 0.35, lbl, font_size=13, bold=True, color=C_INK)
-        _add_textbox(s1, cx + 0.18, 6.06, 2.46, 0.38, sub, font_size=10.5, color=C_MUTED)
 
     _set_notes(
         s1,
