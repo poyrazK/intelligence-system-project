@@ -1,4 +1,4 @@
-"""Build a 10-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
+"""Build a 9-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
 
 import os
 
@@ -503,7 +503,7 @@ def generate_best_models_chart_png(run_map: Dict[Tuple[str, str, str], ModelRun]
 
 
 def build_presentation() -> Path:
-    """Generate docs/Project24_Presentation.pptx (10 slides) focused on the best model per pipeline."""
+    """Generate docs/Project24_Presentation.pptx (9 slides) focused on the best model per pipeline."""
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     if not (FIGURES_DIR / "shap_top_features.png").exists():
         generate_figures()
@@ -515,10 +515,9 @@ def build_presentation() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
-    total_slides = 10
+    total_slides = 9
 
     run_map = {(r.domain, r.split_strategy, r.model_name): r for r in runs}
-    best_chart_png = generate_best_models_chart_png(run_map)
 
     def _fmt_pct(val: float) -> str:
         return f"{val * 100:.2f}%"
@@ -833,56 +832,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 8: Best Model Performance Across Both Pipelines
-    # =========================================================================
-    s8 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s8, "07 / Final Results", "Best Model Performance Across Both Pipelines", 8, total_slides)
-
-    _add_rect(s8, 0.65, 1.38, 7.15, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_picture_fit(s8, best_chart_png, 0.80, 1.53, 6.85, 5.08)
-
-    _add_table(
-        s8, 8.00, 1.38, 4.68, 3.20,
-        headers=["Pipeline", "Acc", "F1", "AUC"],
-        rows=[
-            ["Pump · Random Forest", _fmt_pct(mf_rf.accuracy), _fmt_pct(mf_rf.f1_macro), _fmt_pct(mf_rf.roc_auc)],
-            ["Speech · ResNet18 (Std)", _fmt_pct(se_cnn.accuracy), _fmt_pct(se_cnn.f1_macro), _fmt_pct(se_cnn.roc_auc)],
-            ["Speech · ResNet18 (Unseen)", _fmt_pct(se_cnn_spk.accuracy), _fmt_pct(se_cnn_spk.f1_macro), _fmt_pct(se_cnn_spk.roc_auc)],
-        ],
-        col_widths=[1.88, 0.90, 0.90, 1.00],
-        font_size=10,
-        right_align_from=1,
-        highlight_rows={
-            0: (C_BEST_BLUE_BG, C_ACCENT),
-            1: (C_BEST_TEAL_BG, C_TEAL),
-            2: (C_BEST_GREEN_BG, C_GREEN),
-        },
-    )
-
-    _add_rect(s8, 8.00, 4.78, 4.68, 1.98, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
-    _add_rect(s8, 8.00, 4.78, 0.08, 1.98, fill_color=C_ACCENT, border_color=None)
-    _add_textbox(s8, 8.22, 4.92, 4.30, 0.34, "Headline Results", font_size=13.5, bold=True, color=C_ACCENT)
-    _add_bullets(
-        s8, 8.22, 5.32, 4.30, 1.30,
-        [
-            ("Pump (RF):", f"{_fmt_pct(mf_rf.accuracy)} Acc and {_fmt_pct(mf_rf.roc_auc)} ROC-AUC on held-out clips."),
-            ("Speech (ResNet18):", f"{_fmt_pct(se_cnn.accuracy)} Acc overall; {_fmt_pct(se_cnn_spk.accuracy)} on unseen speakers."),
-        ],
-        font_size=11.5,
-        space_after=8,
-    )
-
-    _set_notes(
-        s8,
-        "Present the final held-out results for both pipelines from SQLite, including how ResNet18 generalizes to "
-        "completely unseen speakers (Actors 21-24)."
-    )
-
-    # =========================================================================
-    # SLIDE 9: Explainable AI (SHAP & Grad-CAM)
+    # SLIDE 8: Explainable AI (SHAP & Grad-CAM)
     # =========================================================================
     s9 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s9, "08 / Explainable AI", "Why Our Models Predict What They Do", 9, total_slides)
+    _add_header_and_footer(s9, "07 / Explainable AI", "Why Our Models Predict What They Do", 8, total_slides)
 
     _add_rect(s9, 0.65, 1.38, 8.10, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_picture_fit(s9, FIGURES_DIR / "shap_top_features.png", 0.80, 1.53, 7.80, 5.08)
@@ -908,10 +861,10 @@ def build_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 10: Key Takeaways & Future Work
+    # SLIDE 9: Key Takeaways & Future Work
     # =========================================================================
     s10 = prs.slides.add_slide(blank_layout)
-    _add_header_and_footer(s10, "09 / Conclusions", "Key Takeaways & Future Work", 10, total_slides)
+    _add_header_and_footer(s10, "08 / Conclusions", "Key Takeaways & Future Work", 9, total_slides)
 
     _add_rect(s10, 0.65, 1.38, 5.85, 5.38, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
     _add_rect(s10, 0.65, 1.38, 5.85, 0.07, fill_color=C_GREEN, border_color=None)
@@ -952,10 +905,6 @@ def build_presentation() -> Path:
     prs.save(out_path)
     print(f"[Presentation] Saved {total_slides}-slide deck to {out_path}")
     return out_path
-
-
-if __name__ == "__main__":
-    build_presentation()
 
 
 if __name__ == "__main__":
