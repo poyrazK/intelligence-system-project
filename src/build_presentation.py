@@ -1,4 +1,4 @@
-"""Build a 6-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
+"""Build a 7-slide widescreen PowerPoint presentation focused on the best model per pipeline."""
 
 import os
 
@@ -502,7 +502,7 @@ def generate_best_models_chart_png(run_map: Dict[Tuple[str, str, str], ModelRun]
 
 
 def build_presentation() -> Path:
-    """Generate docs/Project24_Presentation.pptx (6 slides) focused on the best model per pipeline."""
+    """Generate docs/Project24_Presentation.pptx (7 slides) focused on the best model per pipeline."""
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     counts, runs = _load_live_metrics()
@@ -512,7 +512,7 @@ def build_presentation() -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
-    total_slides = 6
+    total_slides = 7
 
     run_map = {(r.domain, r.split_strategy, r.model_name): r for r in runs}
 
@@ -783,6 +783,55 @@ def build_presentation() -> Path:
         s7,
         "Show the exact before/after gains for each pipeline's final model: richer acoustic features + GridSearchCV for Random Forest "
         "(+3.65 pp), and transfer learning + SpecAugment for ResNet18 (+26.85 pp)."
+    )
+
+    # =========================================================================
+    # SLIDE 7: Interactive UI Demo (Embedded Walkthrough Video)
+    # =========================================================================
+    s7_demo = prs.slides.add_slide(blank_layout)
+    _add_header_and_footer(s7_demo, "06 / Live Demo", "Interactive UI Walkthrough", 7, total_slides)
+
+    _add_rect(s7_demo, 0.65, 1.38, 8.85, 5.00, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
+    video_path = DOCS_DIR / "Project24_Demo.mp4"
+    poster_path = FIGURES_DIR / "demo_poster.png"
+    if video_path.exists():
+        s7_demo.shapes.add_movie(
+            str(video_path),
+            Inches(0.68),
+            Inches(1.41),
+            width=Inches(8.79),
+            height=Inches(4.94),
+            poster_frame_image=str(poster_path) if poster_path.exists() else None,
+            mime_type="video/mp4",
+        )
+    elif poster_path.exists():
+        _add_picture_fit(s7_demo, poster_path, 0.68, 1.41, 8.79, 4.94)
+
+    _add_textbox(
+        s7_demo, 0.65, 6.48, 8.85, 0.35,
+        "Click the video to play the live walkthrough (also saved at docs/Project24_Demo.mp4).",
+        font_size=10, color=C_MUTED,
+    )
+
+    _add_rect(s7_demo, 9.70, 1.38, 2.98, 5.00, fill_color=C_CARD, border_color=C_BORDER, rounded=True)
+    _add_rect(s7_demo, 9.70, 1.38, 2.98, 0.07, fill_color=C_ACCENT, border_color=None)
+    _add_textbox(s7_demo, 9.90, 1.58, 2.58, 0.36, "Demo Highlights", font_size=14.5, bold=True, color=C_ACCENT)
+    _add_bullets(
+        s7_demo, 9.90, 2.08, 2.58, 4.10,
+        [
+            ("Pump Fault Test:", "Real-time prediction on held-out MIMII audio."),
+            ("Signal & XAI:", "Waveform, Log-Mel map, SHAP & Grad-CAM."),
+            ("Speech Emotion:", "8-class RAVDESS clip classification."),
+            ("SQLite Explorer:", "Live read-only SQL queries & CSV export."),
+        ],
+        font_size=11.5,
+        space_after=12,
+    )
+
+    _set_notes(
+        s7_demo,
+        "Play the embedded live Streamlit walkthrough showing pump fault detection, waveform/spectrogram visualization, "
+        "SHAP & Grad-CAM explanations, 8-class speech emotion recognition, and the SQLite SQL Explorer."
     )
 
     prs.save(out_path)
