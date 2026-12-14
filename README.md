@@ -26,7 +26,7 @@ Dual-domain audio intelligence system built with Python, SQLite (SQLAlchemy ORM)
   - 300-DPI PNG figures exported to `docs/figures/` alongside `docs/report_artifacts.md`.
 - **Report & Presentation:**
   - `docs/Project24_Report.md` & `docs/Project24_Report.pdf`: Academic project report (Markdown & printable A4 PDF).
-  - `docs/Project24_Presentation.pptx`: 17-slide widescreen presentation deck generated from SQLite and 300-DPI figures.
+  - `docs/Project24_Presentation.pptx`: 13-slide widescreen presentation deck generated from SQLite and 300-DPI figures.
 - **Streamlit Dashboard (`app.py`):**
   - Live `.wav` upload, **live microphone recording** (`st.audio_input`), or SQLite test-sample analysis with cached model inference.
   - Interactive ROC curves, CNN learning curves, confusion matrices, SQL explorer with CSV downloads, and ER diagram.
@@ -47,6 +47,6 @@ Dual-domain audio intelligence system built with Python, SQLite (SQLAlchemy ORM)
 # 4. Launch the Streamlit dashboard
 .venv/bin/streamlit run app.py
 
-# 5. Regenerate the 15-slide presentation (docs/Project24_Presentation.pptx)
+# 5. Regenerate the 13-slide presentation (docs/Project24_Presentation.pptx)
 OMP_NUM_THREADS=1 .venv/bin/python -m src.build_presentation
 ```
