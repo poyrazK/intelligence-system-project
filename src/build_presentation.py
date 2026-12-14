@@ -15,6 +15,8 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml import parse_xml
+from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Inches, Pt
 
 from db.database import get_session
@@ -429,6 +431,104 @@ def _set_notes(slide, notes_text: str) -> None:
     slide.notes_slide.notes_text_frame.text = notes_text
 
 
+def _set_movie_autoplay(slide, movie_shape) -> None:
+    """Configure PowerPoint OOXML timing so an embedded video auto-plays on slide entry."""
+    spid = int(movie_shape.shape_id)
+    existing = slide._element.find(qn("p:timing"))
+    if existing is not None:
+        slide._element.remove(existing)
+
+    timing_xml = f"""
+    <p:timing {nsdecls("p")}>
+      <p:tnLst>
+        <p:par>
+          <p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">
+            <p:childTnLst>
+              <p:seq concurrent="1" nextAc="seek">
+                <p:cTn id="2" dur="indefinite" nodeType="mainSeq">
+                  <p:childTnLst>
+                    <p:par>
+                      <p:cTn id="3" fill="hold">
+                        <p:stCondLst>
+                          <p:cond evt="onBegin" delay="0">
+                            <p:tn val="2"/>
+                          </p:cond>
+                        </p:stCondLst>
+                        <p:childTnLst>
+                          <p:par>
+                            <p:cTn id="4" fill="hold">
+                              <p:stCondLst>
+                                <p:cond delay="0"/>
+                              </p:stCondLst>
+                              <p:childTnLst>
+                                <p:par>
+                                  <p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="withEffect">
+                                    <p:stCondLst>
+                                      <p:cond delay="0"/>
+                                    </p:stCondLst>
+                                    <p:childTnLst>
+                                      <p:cmd type="call" cmd="playFrom(0.0)">
+                                        <p:cBhvr>
+                                          <p:cTn id="6" dur="1" fill="hold"/>
+                                          <p:tgtEl>
+                                            <p:spTgt spid="{spid}"/>
+                                          </p:tgtEl>
+                                        </p:cBhvr>
+                                      </p:cmd>
+                                    </p:childTnLst>
+                                  </p:cTn>
+                                </p:par>
+                              </p:childTnLst>
+                            </p:cTn>
+                          </p:par>
+                        </p:childTnLst>
+                      </p:cTn>
+                    </p:par>
+                  </p:childTnLst>
+                </p:cTn>
+                <p:prevCondLst>
+                  <p:cond evt="onPrev" delay="0">
+                    <p:tgtEl>
+                      <p:sldTgt/>
+                    </p:tgtEl>
+                  </p:cond>
+                </p:prevCondLst>
+                <p:nextCondLst>
+                  <p:cond evt="onNext" delay="0">
+                    <p:tgtEl>
+                      <p:sldTgt/>
+                    </p:tgtEl>
+                  </p:cond>
+                </p:nextCondLst>
+              </p:seq>
+              <p:video>
+                <p:cMediaNode vol="80000">
+                  <p:cTn id="7" fill="hold" display="0">
+                    <p:stCondLst>
+                      <p:cond delay="indefinite"/>
+                    </p:stCondLst>
+                    <p:endCondLst>
+                      <p:cond evt="onStopAudio" delay="0">
+                        <p:tgtEl>
+                          <p:sldTgt/>
+                        </p:tgtEl>
+                      </p:cond>
+                    </p:endCondLst>
+                  </p:cTn>
+                  <p:tgtEl>
+                    <p:spTgt spid="{spid}"/>
+                  </p:tgtEl>
+                </p:cMediaNode>
+              </p:video>
+            </p:childTnLst>
+          </p:cTn>
+        </p:par>
+      </p:tnLst>
+    </p:timing>
+    """
+    slide._element.append(parse_xml(timing_xml))
+
+
 def generate_best_models_chart_png(run_map: Dict[Tuple[str, str, str], ModelRun]) -> Path:
     """Render a crisp 300-DPI chart showing only the best model per pipeline."""
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -795,7 +895,7 @@ def build_presentation() -> Path:
     video_path = DOCS_DIR / "Project24_Demo.mp4"
     poster_path = FIGURES_DIR / "demo_poster.png"
     if video_path.exists():
-        s7_demo.shapes.add_movie(
+        movie_shape = s7_demo.shapes.add_movie(
             str(video_path),
             Inches(0.68),
             Inches(1.41),
@@ -804,12 +904,13 @@ def build_presentation() -> Path:
             poster_frame_image=str(poster_path) if poster_path.exists() else None,
             mime_type="video/mp4",
         )
+        _set_movie_autoplay(s7_demo, movie_shape)
     elif poster_path.exists():
         _add_picture_fit(s7_demo, poster_path, 0.68, 1.41, 8.79, 4.94)
 
     _add_textbox(
         s7_demo, 0.65, 6.48, 8.85, 0.35,
-        "Click the video to play the live walkthrough (also saved at docs/Project24_Demo.mp4).",
+        "Auto-plays in Slide Show mode (also saved at docs/Project24_Demo.mp4).",
         font_size=10, color=C_MUTED,
     )
 
